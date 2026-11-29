@@ -264,7 +264,7 @@
         <header class="content-header">
           <div>
             <h2>高校信息</h2>
-            <p class="content-desc">全国高校基础数据总览与维护；修改名称/别名后需运行 sync_universities.py --rebuild-vec 同步向量索引</p>
+            <p class="content-desc">全国高校基础数据总览与维护；修改名称/别名后需重建高校向量索引</p>
           </div>
           <div class="content-actions">
             <el-button @click="loadUniversityTab">刷新</el-button>
@@ -292,19 +292,32 @@
             clearable
             style="width: 220px"
           />
-          <el-select v-model="universityFilter.province" placeholder="全部省份" clearable filterable style="width: 150px">
+          <el-select
+            v-model="universityFilter.province"
+            placeholder="全部省份"
+            clearable
+            filterable
+            multiple
+            collapse-tags
+            collapse-tags-tooltip
+            style="width: 170px"
+          >
             <el-option v-for="p in provinceOptions" :key="p" :label="p" :value="p" />
           </el-select>
-          <el-select v-model="universityFilter.tag" placeholder="全部标签" clearable style="width: 140px">
+          <el-select v-model="universityFilter.tag" placeholder="全部标签" clearable style="width: 150px">
             <el-option v-for="t in TAG_OPTIONS" :key="t.value" :label="t.label" :value="t.value" />
           </el-select>
           <el-select v-model="universityFilter.edu_level" placeholder="全部层次" clearable style="width: 120px">
             <el-option label="本科" value="本科" />
             <el-option label="专科" value="专科" />
           </el-select>
-          <el-select v-model="universityFilter.category" placeholder="全部类型" clearable style="width: 130px">
+          <el-select v-model="universityFilter.category" placeholder="全部办学类别" clearable style="width: 140px">
             <el-option label="普通高校" value="ordinary" />
             <el-option label="成人高校" value="adult" />
+            <el-option label="军事院校" value="military" />
+          </el-select>
+          <el-select v-model="universityFilter.type" placeholder="全部学校类型" clearable filterable style="width: 140px">
+            <el-option v-for="(label, code) in TYPE_TEXT" :key="code" :label="label" :value="code" />
           </el-select>
         </div>
 
@@ -334,17 +347,17 @@
               <template #default="{ row }">{{ row.competent_department || '-' }}</template>
             </el-table-column>
             <el-table-column label="类型" width="90">
-              <template #default="{ row }">{{ CATEGORY_TEXT[row.category] || row.category || '-' }}</template>
+              <template #default="{ row }">{{ TYPE_TEXT[row.type] || row.type || '-' }}</template>
             </el-table-column>
             <el-table-column label="官网" width="150" show-overflow-tooltip>
               <template #default="{ row }">
                 <a
-                  v-if="row.official_website"
-                  :href="row.official_website"
+                  v-if="row.website"
+                  :href="row.website"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="university-link"
-                >{{ row.official_website }}</a>
+                >{{ row.website }}</a>
                 <span v-else>-</span>
               </template>
             </el-table-column>
@@ -807,18 +820,20 @@
           <el-descriptions :column="2" size="small" border class="university-desc">
             <el-descriptions-item label="学校标识码">{{ universityDetailData.code || '-' }}</el-descriptions-item>
             <el-descriptions-item label="别名">{{ (universityDetailData.aliases || []).join('、') || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="学校类型">{{ CATEGORY_TEXT[universityDetailData.category] || universityDetailData.category || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="学校类型">{{ TYPE_TEXT[universityDetailData.type] || universityDetailData.type || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="办学类别">{{ CATEGORY_TEXT[universityDetailData.category] || universityDetailData.category || '-' }}</el-descriptions-item>
             <el-descriptions-item label="主管部门">{{ universityDetailData.competent_department || '-' }}</el-descriptions-item>
             <el-descriptions-item label="所在地">{{ [universityDetailData.province, universityDetailData.city].filter(Boolean).join(' ') || '-' }}</el-descriptions-item>
             <el-descriptions-item label="办学层次">{{ universityDetailData.edu_level || '-' }}</el-descriptions-item>
             <el-descriptions-item label="办学性质">{{ universityDetailData.school_nature || '-' }}</el-descriptions-item>
             <el-descriptions-item label="官方网站">
-              <a v-if="universityDetailData.official_website" :href="universityDetailData.official_website" target="_blank" class="university-link">{{ universityDetailData.official_website }}</a>
+              <a v-if="universityDetailData.website" :href="universityDetailData.website" target="_blank" class="university-link">{{ universityDetailData.website }}</a>
               <span v-else>-</span>
             </el-descriptions-item>
             <el-descriptions-item label="一级学科硕士点">{{ universityDetailData.master_first ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="一级学科博士点">{{ universityDetailData.doctor_first ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="备注" :span="2">{{ universityDetailData.raw_remark || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="学校简介" :span="2">{{ universityDetailData.introduction || '-' }}</el-descriptions-item>
           </el-descriptions>
 
           <template v-if="universityRankingRows.length">
@@ -860,12 +875,18 @@
           </el-checkbox-group>
         </el-form-item>
         <el-form-item label="官方网站">
-          <el-input v-model="universityForm.official_website" />
+          <el-input v-model="universityForm.website" />
         </el-form-item>
         <el-form-item label="学校类型">
+          <el-select v-model="universityForm.type" clearable filterable style="width: 200px">
+            <el-option v-for="(label, code) in TYPE_TEXT" :key="code" :label="label" :value="code" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="办学类别">
           <el-select v-model="universityForm.category" clearable style="width: 200px">
             <el-option label="普通高校" value="ordinary" />
             <el-option label="成人高校" value="adult" />
+            <el-option label="军事院校" value="military" />
           </el-select>
         </el-form-item>
         <el-form-item label="主管部门">
@@ -898,7 +919,7 @@
           <el-input-number v-model="universityForm.doctor_first" :min="0" />
         </el-form-item>
         <el-form-item label="校徽路径">
-          <el-input v-model="universityForm.logo_url" placeholder="如 data/university_logos/{code}.jpg" />
+          <el-input v-model="universityForm.logo_url" placeholder="如 data/institutions_logos/{code}.jpg" />
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="universityForm.raw_remark" type="textarea" :rows="2" />
@@ -1557,7 +1578,23 @@ async function removeReason(row) {
 
 // ==== 高校信息 ====
 
-const CATEGORY_TEXT = { ordinary: '普通高校', adult: '成人高校' }
+const CATEGORY_TEXT = { ordinary: '普通高校', adult: '成人高校', military: '军事院校' }
+
+// type 字段代码 → 展示名称（学校类型）
+const TYPE_TEXT = {
+  comprehensive: '综合',
+  engineering: '理工',
+  finance: '财经',
+  art: '艺术',
+  agricultural: '农林',
+  medical: '医药',
+  normal: '师范',
+  physical: '体育',
+  language: '语言',
+  military: '军事',
+  political: '政法',
+  ethnic: '民族',
+}
 
 // tags 字段代码 → 展示名称，顺序即展示顺序（与聊天页高校面板一致）
 const TAG_TEXT_ORDER = ['985', '211', 'c9', 'double_first', 'qiangji', 'moe', 'mep', 'miit', 'mps', 'nhc', 'baoyan', 'double_high']
@@ -1585,8 +1622,8 @@ const universitiesLoading = ref(false)
 const UNIVERSITY_PAGE_SIZE = 10
 const universityPage = ref(1)
 const universityTotal = ref(0)
-const universityFilter = reactive({ keyword: '', province: '', tag: '', edu_level: '', category: '' })
-const universitySummary = ref({ total: 0, edu_level_counts: {}, tag_counts: {}, provinces: [] })
+const universityFilter = reactive({ keyword: '', province: [], tag: '', edu_level: '', category: '', type: '' })
+const universitySummary = ref({ total: 0, edu_level_counts: {}, gat_count: 0, tag_counts: {}, provinces: [] })
 
 const provinceOptions = computed(() => universitySummary.value.provinces || [])
 
@@ -1597,6 +1634,11 @@ const universityStats = computed(() => {
   return [
     { label: '高校总数', value: summary.total, filter: null },
     { label: '本科', value: summary.edu_level_counts['本科'] || 0, filter: { key: 'edu_level', value: '本科' } },
+    {
+      label: '港澳台',
+      value: summary.gat_count || 0,
+      filter: { key: 'province', value: ['香港特别行政区', '澳门特别行政区', '台湾省'] },
+    },
     { label: '985工程', value: tagCount('985'), filter: { key: 'tag', value: '985' } },
     { label: '211工程', value: tagCount('211'), filter: { key: 'tag', value: '211' } },
     { label: '双一流', value: tagCount('double_first'), filter: { key: 'tag', value: 'double_first' } },
@@ -1606,22 +1648,28 @@ const universityStats = computed(() => {
 })
 
 function isStatActive(stat) {
-  return Boolean(stat.filter) && universityFilter[stat.filter.key] === stat.filter.value
+  if (!stat.filter) return false
+  const target = stat.filter.value
+  const current = universityFilter[stat.filter.key]
+  // 多选维度（省份/标签）按数组比较，单选维度直接比较
+  if (Array.isArray(target)) {
+    if (!Array.isArray(current)) return false
+    return target.length === current.length && target.every(v => current.includes(v))
+  }
+  return current === target
 }
 
-/** 点击统计卡片切换筛选：再次点击当前卡片取消，点「高校总数」清空全部筛选 */
+/** 点击统计卡片切换筛选：再次点击当前卡片取消该维度，其余维度保留；点「高校总数」清空全部筛选 */
 function toggleStatFilter(stat) {
   if (!stat.filter) {
-    Object.assign(universityFilter, { keyword: '', province: '', tag: '', edu_level: '', category: '' })
+    Object.assign(universityFilter, { keyword: '', province: [], tag: '', edu_level: '', category: '', type: '' })
     universityPage.value = 1
     return
   }
   const { key, value } = stat.filter
   const active = isStatActive(stat)
-  universityFilter.tag = ''
-  universityFilter.edu_level = ''
-  universityFilter.category = ''
-  if (!active) universityFilter[key] = value
+  const empty = Array.isArray(value) ? [] : ''
+  universityFilter[key] = active ? empty : value
   universityPage.value = 1
 }
 
@@ -1648,10 +1696,11 @@ async function loadUniversities() {
       page: universityPage.value,
       page_size: UNIVERSITY_PAGE_SIZE,
       keyword: universityFilter.keyword.trim(),
-      province: universityFilter.province,
+      province: universityFilter.province.join(','),
       tag: universityFilter.tag,
       edu_level: universityFilter.edu_level,
       category: universityFilter.category,
+      type: universityFilter.type,
     })
     universityTotal.value = data.total
     universities.value = data.items
@@ -1773,7 +1822,7 @@ async function openUniversityDetail(row) {
 const universityDialogVisible = ref(false)
 const universitySaving = ref(false)
 const universityForm = reactive({
-  id: null, name: '', aliasesText: '', official_website: '', category: '',
+  id: null, name: '', aliasesText: '', website: '', type: '', category: '',
   competent_department: '', province: '', city: '', edu_level: '', school_nature: '',
   tags: [], master_first: null, doctor_first: null, logo_url: '', raw_remark: '',
 })
@@ -1783,7 +1832,8 @@ function openUniversityDialog(row) {
     id: row?.id || null,
     name: row?.name || '',
     aliasesText: (row?.aliases || []).join('、'),
-    official_website: row?.official_website || '',
+    website: row?.website || '',
+    type: row?.type || '',
     category: row?.category || '',
     competent_department: row?.competent_department || '',
     province: row?.province || '',
@@ -1810,7 +1860,8 @@ async function saveUniversity() {
     const payload = {
       name: universityForm.name.trim(),
       aliases,
-      official_website: universityForm.official_website || null,
+      website: universityForm.website || null,
+      type: universityForm.type || null,
       category: universityForm.category || null,
       competent_department: universityForm.competent_department || null,
       province: universityForm.province || null,

@@ -8,13 +8,13 @@ from agent.services.university import get_university_by_name
 
 router = APIRouter()
 
-# 校徽图片仅允许从 data/university_logos 目录读取，防止路径穿越
-_LOGO_DIR = (Path(__file__).resolve().parents[2] / "data" / "university_logos").resolve()
+# 校徽图片仅允许从 data/institutions_logos 目录读取，防止路径穿越
+_LOGO_DIR = (Path(__file__).resolve().parents[2] / "data" / "institutions_logos").resolve()
 
 
 @router.get("/universities", response_model=UniversityInfo)
 def get_university(name: str = Query(..., description="高校全称")):
-    """按高校全称查询 universities 表中的完整基础信息"""
+    """按高校全称查询 higher_edu_institutions 表中的完整基础信息"""
     info = get_university_by_name(name)
     if not info:
         raise HTTPException(status_code=404, detail=f"高校不存在: {name}")

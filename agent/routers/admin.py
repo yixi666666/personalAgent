@@ -735,9 +735,9 @@ def admin_tool_calls(message_id: str = Query(..., description="消息ID")):
     return get_session_manager().get_tool_calls_by_message(message_id)
 
 
-# ========== 高校信息 (universities) ==========
+# ========== 高校信息 (higher_edu_institutions) ==========
 
-# universities 可编辑字段：JSON 数组字段（aliases / tags）单独序列化入库
+# 高校可编辑字段：JSON 数组字段（aliases / tags）单独序列化入库
 _UNIVERSITY_JSON_FIELDS = {"aliases", "tags"}
 
 
@@ -757,9 +757,10 @@ def admin_page_universities(
     tag: str = Query(default=""),
     edu_level: str = Query(default=""),
     category: str = Query(default=""),
+    type: str = Query(default=""),
 ):
     """高校条件分页列表（不含实力数据），筛选与分页均在后端完成"""
-    result = page_universities(page, page_size, keyword, province, tag, edu_level, category)
+    result = page_universities(page, page_size, keyword, province, tag, edu_level, category, type)
     return AdminUniversityPage(
         total=result["total"],
         items=[_university_item(info) for info in result["items"]],
@@ -784,7 +785,7 @@ def admin_get_university(university_id: str):
 @router.patch("/universities/{university_id}", response_model=UniversityInfo)
 def admin_update_university(university_id: str, payload: AdminUniversityUpdate):
     db = get_db()
-    row = db.execute("SELECT id, name FROM universities WHERE id = ?", (university_id,)).fetchone()
+    row = db.execute("SELECT id, name FROM higher_edu_institutions WHERE id = ?", (university_id,)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="高校不存在")
 
@@ -794,7 +795,7 @@ def admin_update_university(university_id: str, payload: AdminUniversityUpdate):
         if not new_name:
             raise _bad_request(ValueError("高校名称不能为空"))
         exists = db.execute(
-            "SELECT 1 FROM universities WHERE name = ? AND id != ?",
+            "SELECT 1 FROM higher_edu_institutions WHERE name = ? AND id != ?",
             (new_name, university_id),
         ).fetchone()
         if exists:
@@ -811,7 +812,7 @@ def admin_update_university(university_id: str, payload: AdminUniversityUpdate):
     params.append(_utc_now())
     params.append(university_id)
     db.execute(
-        f"UPDATE universities SET {', '.join(assignments)} WHERE id = ?",
+        f"UPDATE higher_edu_institutions SET {', '.join(assignments)} WHERE id = ?",
         params,
     )
     db.commit()

@@ -1,8 +1,8 @@
 """查询理解前置步骤：高校识别 + 需求拆解。
 
 流程：
-1. 文本模糊匹配：用户问题与 universities 表 name/aliases 做 LIKE 子串匹配
-2. 语义匹配：用户问题 embedding 与 universities_vec 做余弦相似度召回
+1. 文本模糊匹配：用户问题与 higher_edu_institutions 表 name/aliases 做 LIKE 子串匹配
+2. 语义匹配：用户问题 embedding 与 higher_edu_institutions_vec 做余弦相似度召回
 3. 合并候选 → 组装 reference 交给 LLM 查询理解 Agent
 4. LLM 输出 confirmed/suspicious 高校列表 + 信息需求维度 requirements
 5. 别名归一化：LLM 输出的 name 与库表全表 name+aliases 匹配，统一为官方全称
@@ -76,7 +76,7 @@ class QueryUnderstandingService:
             params.append(f"%{kw}%")
 
         sql = (
-            "SELECT id, name, aliases FROM universities "
+            "SELECT id, name, aliases FROM higher_edu_institutions "
             f"WHERE {' OR '.join(conditions)} "
             f"LIMIT {_FUZZY_LIMIT}"
         )
@@ -102,7 +102,7 @@ class QueryUnderstandingService:
         return keywords
 
     def _semantic_match(self, user_query: str) -> list[dict]:
-        """语义匹配：用户问题 embedding 与 universities_vec 余弦相似度召回
+        """语义匹配：用户问题 embedding 与 higher_edu_institutions_vec 余弦相似度召回
 
         返回: [{"id", "name", "aliases", "score"}, ...]
         """
@@ -113,9 +113,9 @@ class QueryUnderstandingService:
         query_vec = embedding_service.encode_one(user_query)
         vec_json = json.dumps(query_vec.tolist())
 
-        # 在 universities_vec 中做 KNN 搜索
+        # 在 higher_edu_institutions_vec 中做 KNN 搜索
         rows = db.execute(
-            "SELECT university_id, distance FROM universities_vec "
+            "SELECT institution_id, distance FROM higher_edu_institutions_vec "
             "WHERE embedding MATCH ? AND k = ? ORDER BY distance",
             (vec_json, _SEMANTIC_TOP_K),
         ).fetchall()
@@ -123,12 +123,12 @@ class QueryUnderstandingService:
         if not rows:
             return []
 
-        # 关联 universities 表获取 name 和 aliases
+        # 关联 higher_edu_institutions 表获取 name 和 aliases
         results = []
         for row in rows:
             uni_row = db.execute(
-                "SELECT id, name, aliases FROM universities WHERE id = ?",
-                (row["university_id"],),
+                "SELECT id, name, aliases FROM higher_edu_institutions WHERE id = ?",
+                (row["institution_id"],),
             ).fetchone()
             if uni_row:
                 # distance 是 L2 距离，转为相似度分数
@@ -348,7 +348,7 @@ class QueryUnderstandingService:
         # 库表全量匹配
         db = get_db()
         row = db.execute(
-            "SELECT name FROM universities WHERE name = ? LIMIT 1",
+            "SELECT name FROM higher_edu_institutions WHERE name = ? LIMIT 1",
             (name,),
         ).fetchone()
         if row:
@@ -356,7 +356,7 @@ class QueryUnderstandingService:
 
         # aliases 全量匹配
         row = db.execute(
-            "SELECT name FROM universities WHERE aliases LIKE ? LIMIT 1",
+            "SELECT name FROM higher_edu_institutions WHERE aliases LIKE ? LIMIT 1",
             (f'%"{name}"%',),
         ).fetchone()
         if row:
@@ -443,7 +443,7 @@ class QueryUnderstandingService:
                 # 获取 university_id
                 db = get_db()
                 row = db.execute(
-                    "SELECT id FROM universities WHERE name = ? LIMIT 1",
+                    "SELECT id FROM higher_edu_institutions WHERE name = ? LIMIT 1",
                     (official_name,),
                 ).fetchone()
                 confirmed.append({

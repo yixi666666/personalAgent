@@ -222,8 +222,9 @@ class AdminUniversityItem(BaseModel):
     code: Optional[str] = None
     name: Optional[str] = None
     aliases: list[str] = []
-    official_website: Optional[str] = None
+    website: Optional[str] = None
     category: Optional[str] = None
+    type: Optional[str] = None
     competent_department: Optional[str] = None
     province: Optional[str] = None
     city: Optional[str] = None
@@ -235,6 +236,7 @@ class AdminUniversityItem(BaseModel):
     has_logo: bool = False
     logo_url: Optional[str] = None
     raw_remark: Optional[str] = None
+    introduction: Optional[str] = None
     created_time: Optional[int] = None
     updated_time: Optional[int] = None
 
@@ -247,6 +249,7 @@ class AdminUniversityPage(BaseModel):
 class AdminUniversitySummary(BaseModel):
     total: int = 0
     edu_level_counts: dict[str, int] = {}
+    gat_count: int = 0
     tag_counts: dict[str, int] = {}
     provinces: list[str] = []
 
@@ -254,8 +257,9 @@ class AdminUniversitySummary(BaseModel):
 class AdminUniversityUpdate(BaseModel):
     name: Optional[str] = Field(default=None, description="高校全称，全局唯一")
     aliases: Optional[list[str]] = Field(default=None, description="别名列表，空列表表示清空")
-    official_website: Optional[str] = None
-    category: Optional[str] = Field(default=None, description="ordinary | adult")
+    website: Optional[str] = None
+    category: Optional[str] = Field(default=None, description="办学类别：ordinary | adult | military")
+    type: Optional[str] = Field(default=None, description="学校类型：comprehensive | engineering 等")
     competent_department: Optional[str] = None
     province: Optional[str] = None
     city: Optional[str] = None
@@ -266,3 +270,4 @@ class AdminUniversityUpdate(BaseModel):
     doctor_first: Optional[int] = None
     logo_url: Optional[str] = None
     raw_remark: Optional[str] = None
+    introduction: Optional[str] = None

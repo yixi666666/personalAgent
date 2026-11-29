@@ -40,13 +40,14 @@ class DisciplineEvaluation(BaseModel):
 
 
 class UniversityInfo(BaseModel):
-    """高校完整信息（universities 表中的一行 + 实力数据）"""
+    """高校完整信息（higher_edu_institutions 表中的一行 + 实力数据）"""
     id: str
     code: Optional[str] = None                  # 10位学校标识码
     name: Optional[str] = None                  # 高校全称
     aliases: list[str] = []                     # 别名列表（库中为 JSON 数组字符串）
-    official_website: Optional[str] = None      # 官方网站
-    category: Optional[str] = None              # ordinary | adult
+    website: Optional[str] = None               # 官方网站
+    category: Optional[str] = None              # 办学类别：ordinary | adult | military
+    type: Optional[str] = None                  # 学校类型：comprehensive | engineering | finance 等
     competent_department: Optional[str] = None  # 主管部门
     province: Optional[str] = None              # 所在省
     city: Optional[str] = None                  # 所在市
@@ -55,8 +56,9 @@ class UniversityInfo(BaseModel):
     tags: list[str] = []                        # 荣誉/隶属标签（库中为 JSON 数组字符串）
     master_first: Optional[int] = None          # 一级学科硕士点数
     doctor_first: Optional[int] = None          # 一级学科博士点数
-    logo_url: Optional[str] = None              # 校徽图片相对路径（如 data/university_logos/{code}.jpg）
+    logo_url: Optional[str] = None              # 校徽图片相对路径（如 data/institutions_logos/{code}.jpg）
     raw_remark: Optional[str] = None            # 教育部名单原始备注
+    introduction: Optional[str] = None          # 学校简介
     rankings: list[UniversityRanking] = []                  # 排名榜单记录
     double_first_subjects: list[DoubleFirstSubject] = []    # 双一流建设学科（按轮次）
     discipline_evaluations: list[DisciplineEvaluation] = [] # 学科评估（按轮次）

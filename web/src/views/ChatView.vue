@@ -161,14 +161,17 @@
                 </div>
               </div>
             </div>
-            <div v-if="universityDetail.official_website" class="university-detail-website-row">
+            <div v-if="universityDetail.introduction" class="university-intro-section">
+              <p class="university-intro-text">{{ universityDetail.introduction }}</p>
+            </div>
+            <div v-if="universityDetail.website" class="university-detail-website-row">
               <span class="university-info-label">官网</span>
               <a
                 class="university-detail-website"
-                :href="universityDetail.official_website"
+                :href="universityDetail.website"
                 target="_blank"
                 rel="noopener noreferrer"
-              >{{ universityDetail.official_website }}</a>
+              >{{ universityDetail.website }}</a>
             </div>
             <div class="university-info-list">
               <div v-for="row in universityInfoRows" :key="row.label" class="university-info-row">
@@ -895,7 +898,23 @@ let universityDetailSeq = 0
 const universityDetailCache = new Map()
 const universityDetailInflight = new Map()
 
-const CATEGORY_TEXT = { ordinary: '普通高校', adult: '成人高校' }
+const CATEGORY_TEXT = { ordinary: '普通高校', adult: '成人高校', military: '军事院校' }
+
+// type 字段代码 → 展示名称（学校类型）
+const TYPE_TEXT = {
+  comprehensive: '综合',
+  engineering: '理工',
+  finance: '财经',
+  art: '艺术',
+  agricultural: '农林',
+  medical: '医药',
+  normal: '师范',
+  physical: '体育',
+  language: '语言',
+  military: '军事',
+  political: '政法',
+  ethnic: '民族',
+}
 
 // tags 字段代码 → 展示名称，顺序即展示顺序
 const TAG_TEXT_ORDER = ['985', '211', 'c9', 'double_first', 'qiangji', 'moe', 'mep', 'miit', 'mps', 'nhc', 'baoyan', 'double_high']
@@ -932,8 +951,9 @@ const universityInfoRows = computed(() => {
   if (!info) return []
   return [
     { label: '别名', value: (info.aliases || []).join('、') },
-    // 普通高校为默认类型不展示，仅成人高校需要标识
-    { label: '学校类型', value: info.category === 'adult' ? CATEGORY_TEXT[info.category] || info.category : '' },
+    { label: '学校类型', value: TYPE_TEXT[info.type] || info.type },
+    // 普通高校为默认类别不展示，仅成人高校/军事院校需要标识
+    { label: '办学类别', value: info.category && info.category !== 'ordinary' ? CATEGORY_TEXT[info.category] || info.category : '' },
     { label: '主管部门', value: info.competent_department },
     { label: '所在地', value: [info.province, info.city].filter(Boolean).join(' ') },
     { label: '办学层次', value: info.edu_level },
@@ -1136,11 +1156,11 @@ function onUniversityNodeClick(nodeData, node) {
   selectTreeNode(node)
 }
 
-watch([() => chatStore.selectedUniversity, () => chatStore.universitySelectSeq], ([name]) => {
-  if (!name) return
+/** 应用高校选中态；expand 为 true 时展开面板（用户主动点击），false 时仅设置内部选中态 */
+function applyUniversitySelection(name, expand) {
   const idx = chatStore.confirmedUniversities.findIndex(u => u.name === name)
   if (idx === -1) return
-  universityPanelCollapsed.value = false
+  if (expand) universityPanelCollapsed.value = false
   currentUniversityNodeId.value = `uni-${idx}`
   // 节点已置为选中态，随后在树上点击它即视为第二次点击，直接展开
   lastClickedNodeKey.value = `uni-${idx}`
@@ -1149,6 +1169,21 @@ watch([() => chatStore.selectedUniversity, () => chatStore.universitySelectSeq],
   nextTick(() => {
     universityTreeRef.value?.setCurrentKey(`uni-${idx}`)
   })
+}
+
+watch([() => chatStore.selectedUniversity, () => chatStore.universitySelectSeq], ([name]) => {
+  if (!name) return
+  applyUniversitySelection(name, true)
+})
+
+// 会话消息加载完成后默认选中第一个高校，面板保持收起
+watch(() => chatStore.confirmedUniversities, list => {
+  if (!list.length) return
+  const nodeId = currentUniversityNodeId.value
+  const stillValid =
+    typeof nodeId === 'string' && nodeId.startsWith('uni-') && Number(nodeId.slice(4)) < list.length
+  if (stillValid) return
+  applyUniversitySelection(list[0].name, false)
 })
 
 watch(() => chatStore.currentSessionId, () => {
@@ -1158,6 +1193,7 @@ watch(() => chatStore.currentSessionId, () => {
   selectedNodeDetail.value = null
   loadUniversityDetail(null)
   universityTreeRef.value?.setCurrentKey(null)
+  chatStore.selectedUniversity = null
 })
 
 function clearHideTimer() {
@@ -1617,6 +1653,20 @@ onBeforeUnmount(() => {
   margin-bottom: 10px;
   font-size: 13px;
   line-height: 1.6;
+}
+
+.university-intro-section {
+  margin-top: 10px;
+  margin-bottom: 12px;
+}
+
+.university-intro-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #606266;
+  word-break: break-all;
+  text-indent: 2em;
 }
 
 .university-detail-website {

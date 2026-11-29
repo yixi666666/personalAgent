@@ -1,8 +1,8 @@
 """高校信息查询服务
 
-按高校全称从 universities 表读取该校的完整基础信息与实力数据（不含 facts / taxonomy）。
+按高校全称从 higher_edu_institutions 表读取该校的完整基础信息与实力数据（不含 facts / taxonomy）。
 name + aliases 全局唯一，因此按 name 精确匹配即可定位唯一一行。
-实力数据（排名 / 双一流建设学科 / 学科评估）通过 universities.code 与三表的 university_code 关联。
+实力数据（排名 / 双一流建设学科 / 学科评估）通过 higher_edu_institutions.code 与三表的 university_code 关联。
 """
 import json
 import logging
@@ -13,10 +13,10 @@ from agent.database import get_db
 logger = logging.getLogger(__name__)
 
 _SELECT_SQL = (
-    "SELECT id, code, name, aliases, official_website, category, competent_department, "
+    "SELECT id, code, name, aliases, website, category, type, competent_department, "
     "province, city, edu_level, school_nature, tags, master_first, doctor_first, "
-    "logo_url, raw_remark, created_time, updated_time "
-    "FROM universities"
+    "logo_url, raw_remark, introduction, created_time, updated_time "
+    "FROM higher_edu_institutions"
 )
 
 _RANKING_SQL = (
@@ -125,11 +125,12 @@ def page_universities(
     tag: str = "",
     edu_level: str = "",
     category: str = "",
+    type: str = "",
 ) -> dict:
     """条件分页查询高校基础信息（不含实力数据），按标识码排序
 
-    keyword 模糊匹配 名称 / 标识码 / 别名；province / edu_level / category 精确匹配；
-    tag 匹配 JSON 数组中的完整元素（带引号防止子串误命中）。
+    keyword 模糊匹配 名称 / 标识码 / 别名；province / tag / edu_level / category / type
+    均支持逗号分隔多值（IN / OR 匹配）。
     """
     conditions: list[str] = []
     params: list = []
@@ -138,22 +139,40 @@ def page_universities(
         like = f"%{keyword}%"
         params.extend([like, like, like])
     if province:
-        conditions.append("province = ?")
-        params.append(province)
+        province_list = [p for p in province.split(",") if p]
+        if province_list:
+            placeholders = ", ".join("?" for _ in province_list)
+            conditions.append(f"province IN ({placeholders})")
+            params.extend(province_list)
     if tag:
-        conditions.append("tags LIKE ?")
-        params.append(f'%"{tag}"%')
+        tag_list = [t for t in tag.split(",") if t]
+        if tag_list:
+            tag_conds = ["tags LIKE ?" for _ in tag_list]
+            params.extend(f'%"{t}"%' for t in tag_list)
+            conditions.append("(" + " OR ".join(tag_conds) + ")")
     if edu_level:
-        conditions.append("edu_level = ?")
-        params.append(edu_level)
+        edu_list = [v for v in edu_level.split(",") if v]
+        if edu_list:
+            placeholders = ", ".join("?" for _ in edu_list)
+            conditions.append(f"edu_level IN ({placeholders})")
+            params.extend(edu_list)
     if category:
-        conditions.append("category = ?")
-        params.append(category)
+        category_list = [v for v in category.split(",") if v]
+        if category_list:
+            placeholders = ", ".join("?" for _ in category_list)
+            conditions.append(f"category IN ({placeholders})")
+            params.extend(category_list)
+    if type:
+        type_list = [v for v in type.split(",") if v]
+        if type_list:
+            placeholders = ", ".join("?" for _ in type_list)
+            conditions.append(f"type IN ({placeholders})")
+            params.extend(type_list)
     where = (" WHERE " + " AND ".join(conditions)) if conditions else ""
 
     db = get_db()
     total = db.execute(
-        "SELECT COUNT(*) FROM universities" + where, params
+        "SELECT COUNT(*) FROM higher_edu_institutions" + where, params
     ).fetchone()[0]
     rows = db.execute(
         _SELECT_SQL + where + " ORDER BY code LIMIT ? OFFSET ?",
@@ -168,23 +187,29 @@ def page_universities(
 def university_summary() -> dict:
     """高校统计：总数 / 层次分布 / 标签分布 / 省份列表（供管理端筛选与卡片展示）"""
     db = get_db()
-    total, bachelor = db.execute(
-        "SELECT COUNT(*), SUM(CASE WHEN edu_level = '本科' THEN 1 ELSE 0 END) FROM universities"
+    total, bachelor, gat = db.execute(
+        "SELECT COUNT(*), "
+        "SUM(CASE WHEN edu_level = '本科' THEN 1 ELSE 0 END), "
+        "SUM(CASE WHEN province IN ('香港特别行政区', '澳门特别行政区', '台湾省') THEN 1 ELSE 0 END) "
+        "FROM higher_edu_institutions"
     ).fetchone()
     tag_counts: dict[str, int] = {}
-    for row in db.execute("SELECT tags FROM universities WHERE tags IS NOT NULL").fetchall():
+    for row in db.execute(
+        "SELECT tags FROM higher_edu_institutions WHERE tags IS NOT NULL"
+    ).fetchall():
         for tag in _parse_json_str_list(row["tags"]):
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
     provinces = [
         row["province"]
         for row in db.execute(
-            "SELECT DISTINCT province FROM universities "
+            "SELECT DISTINCT province FROM higher_edu_institutions "
             "WHERE province IS NOT NULL AND province != '' ORDER BY province"
         ).fetchall()
     ]
     return {
         "total": total,
         "edu_level_counts": {"本科": bachelor or 0},
+        "gat_count": gat or 0,
         "tag_counts": tag_counts,
         "provinces": provinces,
     }
