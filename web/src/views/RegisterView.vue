@@ -78,7 +78,7 @@ async function submit() {
 
 <style scoped>
 .email-label-tip {
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-weight: 400;
 }
 </style>

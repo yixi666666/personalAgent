@@ -268,6 +268,42 @@ class AuthService:
                 return username
         raise ValueError("游客账号创建失败，请重试")
 
+    def get_settings(self, user_id: str) -> dict:
+        """读取用户设置；存量用户缺行时自动补建（theme/locale 为 NULL 表示未设置）"""
+        db = get_db()
+        row = db.execute(
+            "SELECT theme, locale FROM user_settings WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+        if row:
+            return {"theme": row["theme"], "locale": row["locale"]}
+        now = int(time.time())
+        db.execute(
+            "INSERT INTO user_settings (id, user_id, theme, locale, created_time, updated_time) VALUES (?, ?, NULL, NULL, ?, ?)",
+            (str(uuid.uuid4()), user_id, now, now),
+        )
+        db.commit()
+        return {"theme": None, "locale": None}
+
+    def update_settings(
+        self,
+        user_id: str,
+        theme: Optional[str] = None,
+        locale: Optional[str] = None,
+    ) -> dict:
+        """部分更新用户设置：仅写入显式传入的字段"""
+        current = self.get_settings(user_id)
+        new_theme = theme if theme is not None else current["theme"]
+        new_locale = locale if locale is not None else current["locale"]
+        db = get_db()
+        now = int(time.time())
+        db.execute(
+            "UPDATE user_settings SET theme = ?, locale = ?, updated_time = ? WHERE user_id = ?",
+            (new_theme, new_locale, now, user_id),
+        )
+        db.commit()
+        return {"theme": new_theme, "locale": new_locale}
+
 
 _auth_service: Optional[AuthService] = None
 

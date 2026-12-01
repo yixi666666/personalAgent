@@ -21,7 +21,7 @@
             aria-label="主题"
             @click="cycleTheme"
           >
-            <el-icon><Sunny v-if="themeMode === 'light'" /><Moon v-else-if="themeMode === 'dark'" /><Monitor v-else /></el-icon>
+            <el-icon><Sunny v-if="themeStore.mode === 'light'" /><Moon v-else-if="themeStore.mode === 'dark'" /><Monitor v-else /></el-icon>
           </button>
           <button class="header-icon-btn inbox-btn" type="button" title="通知" aria-label="通知" @click="emit('open-inbox')">
             <el-icon><Bell /></el-icon>
@@ -136,7 +136,7 @@
       @keydown.space.prevent="emit('open-settings')"
     >
       <div class="user-profile">
-        <el-avatar :size="36" :src="authStore.currentUser?.avatar || ''" style="background: #409eff">
+        <el-avatar :size="36" :src="authStore.currentUser?.avatar || ''" style="background: var(--el-color-primary)">
           {{ userInitial }}
         </el-avatar>
         <span class="user-nickname">{{ userName }}</span>
@@ -151,6 +151,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { Plus, Delete, ChatDotRound, MoreFilled, Star, StarFilled, Search, Bell, Setting, EditPen, Sunny, Moon, Monitor, Tools } from '@element-plus/icons-vue'
 import { useChatStore } from '../stores/chat'
 import { useAuthStore } from '../stores/auth'
+import { useThemeStore } from '../stores/theme'
 
 const emit = defineEmits(['open-inbox', 'open-search', 'open-settings', 'open-upgrade', 'open-admin'])
 defineProps({
@@ -167,15 +168,13 @@ const listRef = ref(null)
 // 距底部多少像素时触发加载下一页
 const LOAD_MORE_THRESHOLD = 60
 
-// 主题模式三态循环（仅按钮状态，主题功能待实现）：跟随系统 → 浅色 → 深色
-const themeModes = ['auto', 'light', 'dark']
+// 主题模式三态循环：跟随系统 → 浅色 → 深色（持久化到 localStorage）
+const themeStore = useThemeStore()
 const themeModeLabels = { auto: '跟随系统', light: '浅色', dark: '深色' }
-const themeMode = ref('auto')
-const themeModeLabel = computed(() => themeModeLabels[themeMode.value])
+const themeModeLabel = computed(() => themeModeLabels[themeStore.mode])
 
 function cycleTheme() {
-  const idx = themeModes.indexOf(themeMode.value)
-  themeMode.value = themeModes[(idx + 1) % themeModes.length]
+  themeStore.cycle()
 }
 
 function handleScroll(event) {
@@ -246,8 +245,8 @@ function handlePinnedCommand(command, sessionId) {
   flex-direction: column;
   height: 100%;
   width: 100%;
-  background: #f5f7fa;
-  border-right: 1px solid #e4e7ed;
+  background: var(--el-fill-color-light);
+  border-right: 1px solid var(--el-border-color-light);
   overflow: hidden !important;
 }
 
@@ -265,7 +264,7 @@ function handlePinnedCommand(command, sessionId) {
 }
 
 .sidebar-brand-name {
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 18px;
   font-weight: 600;
 }
@@ -286,18 +285,18 @@ function handlePinnedCommand(command, sessionId) {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 18px;
   cursor: pointer;
 }
 
 .header-icon-btn:hover {
-  background: #e8eaed;
-  color: #409eff;
+  background: var(--el-fill-color-dark);
+  color: var(--el-color-primary);
 }
 
 .header-icon-btn:focus-visible {
-  outline: 2px solid #409eff;
+  outline: 2px solid var(--el-color-primary);
   outline-offset: 1px;
 }
 
@@ -313,8 +312,8 @@ function handlePinnedCommand(command, sessionId) {
   height: 16px;
   padding: 0 4px;
   border-radius: 8px;
-  background: #f56c6c;
-  color: #fff;
+  background: var(--el-color-danger);
+  color: var(--el-color-white);
   font-size: 10px;
   line-height: 16px;
   text-align: center;
@@ -334,7 +333,7 @@ function handlePinnedCommand(command, sessionId) {
 .user-nickname {
   font-size: 13px;
   font-weight: 500;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .session-list {
@@ -347,7 +346,7 @@ function handlePinnedCommand(command, sessionId) {
 .session-list-status {
   padding: 10px 12px 14px;
   font-size: 11px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   text-align: center;
 }
 
@@ -363,16 +362,16 @@ function handlePinnedCommand(command, sessionId) {
 }
 
 .session-item:hover {
-  background: #e8eaed;
+  background: var(--el-fill-color-dark);
 }
 
 .session-item.active {
-  background: #d9ecff;
+  background: var(--el-color-primary-light-8);
 }
 
 .session-icon {
   font-size: 18px;
-  color: #409eff;
+  color: var(--el-color-primary);
   margin-right: 10px;
   flex-shrink: 0;
 }
@@ -393,7 +392,7 @@ function handlePinnedCommand(command, sessionId) {
   padding: 10px 12px 4px;
   font-size: 11px;
   font-weight: 600;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   letter-spacing: 0.5px;
 }
 
@@ -406,7 +405,7 @@ function handlePinnedCommand(command, sessionId) {
 }
 
 .pinned-icon {
-  color: #e6a23c;
+  color: var(--el-color-warning);
 }
 
 /* 三点菜单不占布局空间，悬停时浮在条目右侧内容之上 */
@@ -425,20 +424,20 @@ function handlePinnedCommand(command, sessionId) {
 }
 
 .more-btn {
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 /* 按钮背景与条目当前背景一致，避免文字从三点下透出 */
 .session-item:hover .more-btn {
-  background: #e8eaed;
+  background: var(--el-fill-color-dark);
 }
 
 .session-item.active:hover .more-btn {
-  background: #d9ecff;
+  background: var(--el-color-primary-light-8);
 }
 
 .more-btn:hover {
-  color: #409eff;
+  color: var(--el-color-primary);
 }
 
 .sidebar-footer {
@@ -446,7 +445,7 @@ function handlePinnedCommand(command, sessionId) {
   align-items: center;
   justify-content: space-between;
   padding: 8px 16px;
-  border-top: 1px solid #e4e7ed;
+  border-top: 1px solid var(--el-border-color-light);
   cursor: pointer;
 }
 
@@ -459,30 +458,30 @@ function handlePinnedCommand(command, sessionId) {
   width: calc(100% - 16px);
   margin: 6px 8px 0;
   padding: 8px 10px;
-  border: 1px dashed #e6a23c;
+  border: 1px dashed var(--el-color-warning);
   border-radius: 8px;
-  background: #fdf6ec;
-  color: #b88230;
+  background: var(--el-color-warning-light-9);
+  color: var(--el-color-warning-dark-2);
   font-size: 12px;
   text-align: left;
   cursor: pointer;
 }
 
 .upgrade-entry:hover {
-  border-color: #409eff;
-  background: #ecf5ff;
-  color: #409eff;
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
 }
 
 .settings-icon {
   flex-shrink: 0;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 18px;
 }
 
 .sidebar-footer:hover,
 .sidebar-footer:focus-visible {
-  background: #e8eaed;
+  background: var(--el-fill-color-dark);
   outline: none;
 }
 </style>

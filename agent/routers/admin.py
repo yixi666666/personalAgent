@@ -207,6 +207,7 @@ def _model_item(row) -> ModelConfigItem:
         has_api_key=bool(row["api_key"]),
         base_url=row["base_url"],
         api_prefix=row["api_prefix"],
+        protocol=row["protocol"],
         is_enabled=bool(row["is_enabled"]),
         priority=row["priority"],
         max_tokens=row["max_tokens"],
@@ -238,8 +239,8 @@ def create_model_config(payload: ModelConfigCreate):
     try:
         db.execute(
             "INSERT INTO models_configs (id, name, model_type, provider, model_id, api_key, base_url, api_prefix, "
-            "is_enabled, priority, max_tokens, temperature, capabilities, created_time, updated_time) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "protocol, is_enabled, priority, max_tokens, temperature, capabilities, created_time, updated_time) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 model_id,
                 payload.name,
@@ -249,6 +250,7 @@ def create_model_config(payload: ModelConfigCreate):
                 encrypt_api_key(payload.api_key) if payload.api_key else None,
                 payload.base_url,
                 payload.api_prefix,
+                payload.protocol,
                 1 if payload.is_enabled else 0,
                 payload.priority,
                 payload.max_tokens,
@@ -274,7 +276,7 @@ def update_model_config(model_config_id: str, payload: ModelConfigUpdate):
         raise HTTPException(status_code=404, detail="模型配置不存在")
     db.execute(
         "UPDATE models_configs SET name = ?, model_type = ?, provider = ?, model_id = ?, api_key = ?, "
-        "base_url = ?, api_prefix = ?, is_enabled = ?, priority = ?, max_tokens = ?, temperature = ?, "
+        "base_url = ?, api_prefix = ?, protocol = ?, is_enabled = ?, priority = ?, max_tokens = ?, temperature = ?, "
         "capabilities = ?, updated_time = ? WHERE id = ?",
         (
             payload.name if payload.name is not None else row["name"],
@@ -284,6 +286,7 @@ def update_model_config(model_config_id: str, payload: ModelConfigUpdate):
             encrypt_api_key(payload.api_key) if payload.api_key else row["api_key"],
             payload.base_url if payload.base_url is not None else row["base_url"],
             payload.api_prefix if payload.api_prefix is not None else row["api_prefix"],
+            payload.protocol if "protocol" in payload.model_fields_set else row["protocol"],
             (1 if payload.is_enabled else 0) if payload.is_enabled is not None else row["is_enabled"],
             payload.priority if payload.priority is not None else row["priority"],
             payload.max_tokens if payload.max_tokens is not None else row["max_tokens"],

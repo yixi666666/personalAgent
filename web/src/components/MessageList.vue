@@ -584,8 +584,8 @@ async function copyMessage(msg) {
   margin-bottom: 6px;
   padding: 4px 12px;
   border-radius: 16px;
-  background: #f0f9ff;
-  color: #409eff;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
@@ -598,7 +598,7 @@ async function copyMessage(msg) {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #409eff;
+  background: var(--el-color-primary);
   animation: processing-pulse 1s ease-in-out infinite;
 }
 
@@ -618,9 +618,9 @@ async function copyMessage(msg) {
 }
 
 :global(.rollback-popconfirm) {
-  --el-bg-color-overlay: #f2f3f5;
-  background: #f2f3f5 !important;
-  border-color: #dcdfe6 !important;
+  --el-bg-color-overlay: var(--el-fill-color);
+  background: var(--el-fill-color) !important;
+  border-color: var(--el-border-color) !important;
 }
 
 :global(.rollback-popconfirm .el-popconfirm__main) {
@@ -632,15 +632,15 @@ async function copyMessage(msg) {
 }
 
 :global(.rollback-popconfirm .el-popper__arrow::before) {
-  background: #f2f3f5 !important;
-  border-color: #dcdfe6 !important;
+  background: var(--el-fill-color) !important;
+  border-color: var(--el-border-color) !important;
 }
 
 /* 拉踩原因弹窗（el-dialog append-to-body 挂在 body 下，需全局样式） */
 :global(.feedback-panel-title) {
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 :global(.feedback-panel-reasons) {
@@ -676,28 +676,28 @@ async function copyMessage(msg) {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #79bbff;
+  color: var(--el-color-primary-light-3);
   font-size: 16px;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .message-action-btn:hover {
-  color: #409eff;
+  color: var(--el-color-primary);
   background: rgba(64, 158, 255, 0.12);
 }
 
 .copy-message-btn {
-  color: #409eff;
+  color: var(--el-color-primary);
 }
 
 .copy-message-btn:hover {
-  color: #337ecc;
+  color: var(--el-color-primary-dark-2);
   background: rgba(64, 158, 255, 0.12);
 }
 
 .message-action-btn.active {
-  color: #409eff;
+  color: var(--el-color-primary);
   background: rgba(64, 158, 255, 0.18);
 }
 
@@ -715,7 +715,7 @@ async function copyMessage(msg) {
 }
 
 .message-action-btn.active .thumb-cuff {
-  fill: #fff;
+  fill: var(--el-color-white);
 }
 
 .copy-success {
@@ -725,34 +725,34 @@ async function copyMessage(msg) {
 
 .message-role {
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .message-content {
   display: inline-block;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #f4f4f5;
+  background: var(--el-color-info-light-9);
   text-align: left;
   max-width: 100%;
   margin-bottom: 4px;
 }
 
 .message-item.user .message-content {
-  background: #409eff;
-  color: #fff;
+  background: var(--el-color-primary);
+  color: var(--el-color-white);
 }
 
 /* 用户气泡为蓝底，链接改白字加下划线，避免蓝字蓝底不可读 */
 .message-item.user .message-content :deep(a) {
-  color: #fff;
+  color: var(--el-color-white);
   text-decoration: underline;
 }
 
 .message-content.error {
-  background: #fef0f0;
-  color: #f56c6c;
-  border: 1px solid #fde2e2;
+  background: var(--el-color-danger-light-9);
+  color: var(--el-color-danger);
+  border: 1px solid var(--el-color-danger-light-7);
 }
 
 .content-flow {
@@ -767,7 +767,7 @@ async function copyMessage(msg) {
   font-family: inherit;
   font-size: 13px;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--el-text-color-secondary);
   padding: 4px 0 8px;
 }
 
@@ -795,9 +795,9 @@ async function copyMessage(msg) {
   bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  background: #fff;
-  color: #303133;
-  border: 1px solid #dcdfe6;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-primary);
+  border: 1px solid var(--el-border-color);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   font-size: 12px;
   line-height: 1;
@@ -831,7 +831,7 @@ async function copyMessage(msg) {
   overflow-x: hidden;
   white-space: pre-wrap;
   word-break: break-word;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
   border-radius: 4px;
   padding: 6px 8px;
   margin-top: 2px;
@@ -843,7 +843,7 @@ async function copyMessage(msg) {
 .tp-label {
   font-weight: 600;
   margin-right: 4px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 /* 已识别高校名称 */
@@ -858,8 +858,8 @@ async function copyMessage(msg) {
   padding: 4px 10px;
   border: none;
   border-radius: 6px;
-  background: #f0f9eb;
-  color: #303133;
+  background: var(--el-color-success-light-9);
+  color: var(--el-text-color-primary);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -868,24 +868,24 @@ async function copyMessage(msg) {
 }
 
 .uni-chip:hover {
-  background: #e1f3d8;
+  background: var(--el-color-success-light-8);
 }
 
 .uni-chip.suspicious {
-  border: 1px dashed #b3e19d;
-  color: #e6a23c;
+  border: 1px dashed var(--el-color-success-light-5);
+  color: var(--el-color-warning);
   cursor: default;
 }
 
 .uni-chip.suspicious:hover {
-  background: #f0f9eb;
+  background: var(--el-color-success-light-9);
 }
 
 .streaming-cursor {
   display: inline-block;
   width: 2px;
   height: 1em;
-  background: #409eff;
+  background: var(--el-color-primary);
   margin-left: 2px;
   vertical-align: text-bottom;
   animation: cursor-blink 1s step-end infinite;
@@ -907,7 +907,7 @@ async function copyMessage(msg) {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #909399;
+  background: var(--el-text-color-secondary);
   animation: blink 1.4s infinite both;
 }
 
@@ -952,7 +952,7 @@ async function copyMessage(msg) {
 .reasoning-section :deep(.el-collapse-item__arrow) {
   flex: 0 0 auto;
   margin: 0 0 0 6px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .reasoning-section :deep(.el-collapse-item__wrap) {
@@ -969,31 +969,31 @@ async function copyMessage(msg) {
   align-items: center;
   gap: 6px;
   font-size: 14px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-weight: 400;
 }
 
 /* Markdown 渲染样式 */
 .markdown-body { display: inline; }
 .markdown-body :deep(p:first-child) { display: inline; }
-.markdown-body :deep(h1) { font-size: 1.5em; margin: 0.6em 0 0.4em; font-weight: 700; border-bottom: 1px solid #e4e7ed; padding-bottom: 0.3em; }
-.markdown-body :deep(h2) { font-size: 1.3em; margin: 0.5em 0 0.3em; font-weight: 700; border-bottom: 1px solid #e4e7ed; padding-bottom: 0.3em; }
+.markdown-body :deep(h1) { font-size: 1.5em; margin: 0.6em 0 0.4em; font-weight: 700; border-bottom: 1px solid var(--el-border-color-light); padding-bottom: 0.3em; }
+.markdown-body :deep(h2) { font-size: 1.3em; margin: 0.5em 0 0.3em; font-weight: 700; border-bottom: 1px solid var(--el-border-color-light); padding-bottom: 0.3em; }
 .markdown-body :deep(h3) { font-size: 1.15em; margin: 0.4em 0 0.2em; font-weight: 600; }
 .markdown-body :deep(h4) { font-size: 1em; margin: 0.4em 0 0.2em; font-weight: 600; }
 .markdown-body :deep(p) { margin: 0.4em 0; }
 .markdown-body :deep(ul), .markdown-body :deep(ol) { padding-left: 1.5em; margin: 0.4em 0; }
 .markdown-body :deep(li) { margin: 0.15em 0; }
 .markdown-body :deep(table) { border-collapse: collapse; margin: 0.5em 0; width: 100%; }
-.markdown-body :deep(th), .markdown-body :deep(td) { border: 1px solid #dcdfe6; padding: 6px 10px; text-align: left; font-size: 13px; }
-.markdown-body :deep(th) { background: #f5f7fa; font-weight: 600; }
-.markdown-body :deep(tr:nth-child(even)) { background: #fafafa; }
-.markdown-body :deep(blockquote) { border-left: 3px solid #dcdfe6; padding: 4px 12px; margin: 0.5em 0; color: #606266; background: #fafafa; }
-.markdown-body :deep(code) { background: #f0f2f5; padding: 2px 5px; border-radius: 3px; font-size: 0.9em; font-family: 'Menlo', 'Monaco', 'Courier New', monospace; }
-.markdown-body :deep(pre) { background: #f0f2f5; padding: 10px 12px; border-radius: 6px; overflow-x: auto; margin: 0.5em 0; }
+.markdown-body :deep(th), .markdown-body :deep(td) { border: 1px solid var(--el-border-color); padding: 6px 10px; text-align: left; font-size: 13px; }
+.markdown-body :deep(th) { background: var(--el-fill-color-light); font-weight: 600; }
+.markdown-body :deep(tr:nth-child(even)) { background: var(--el-fill-color-lighter); }
+.markdown-body :deep(blockquote) { border-left: 3px solid var(--el-border-color); padding: 4px 12px; margin: 0.5em 0; color: var(--el-text-color-regular); background: var(--el-fill-color-lighter); }
+.markdown-body :deep(code) { background: var(--el-fill-color); padding: 2px 5px; border-radius: 3px; font-size: 0.9em; font-family: 'Menlo', 'Monaco', 'Courier New', monospace; }
+.markdown-body :deep(pre) { background: var(--el-fill-color); padding: 10px 12px; border-radius: 6px; overflow-x: auto; margin: 0.5em 0; }
 .markdown-body :deep(pre code) { background: none; padding: 0; font-size: 0.9em; }
-.markdown-body :deep(hr) { border: none; border-top: 1px solid #e4e7ed; margin: 0.8em 0; }
+.markdown-body :deep(hr) { border: none; border-top: 1px solid var(--el-border-color-light); margin: 0.8em 0; }
 .markdown-body :deep(strong) { font-weight: 700; }
 .markdown-body :deep(em) { font-style: italic; }
-.markdown-body :deep(a) { color: #409eff; text-decoration: none; }
+.markdown-body :deep(a) { color: var(--el-color-primary); text-decoration: none; }
 .markdown-body :deep(a:hover) { text-decoration: underline; }
 </style>

@@ -159,6 +159,11 @@
           <el-table-column prop="model_id" label="模型ID" min-width="160" show-overflow-tooltip />
           <el-table-column prop="model_type" label="类型" width="95" />
           <el-table-column prop="provider" label="提供商" width="100" />
+          <el-table-column label="协议" width="130" align="center">
+            <template #default="{ row }">
+              <el-tag size="small" :type="row.protocol === 'responses' ? 'warning' : row.protocol ? 'info' : 'danger'">{{ protocolLabel(row.protocol) }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="API Key" width="90" align="center">
             <template #default="{ row }">
               <el-tag :type="row.has_api_key ? 'success' : 'info'" size="small">{{ row.has_api_key ? '已配置' : '无' }}</el-tag>
@@ -654,6 +659,12 @@
         <el-form-item label="路径前缀">
           <el-input v-model="modelForm.api_prefix" placeholder="如 /v1" />
         </el-form-item>
+        <el-form-item label="接口协议">
+          <el-select v-model="modelForm.protocol" placeholder="未选择则保存为空" style="width: 100%">
+            <el-option label="Chat Completions（/chat/completions）" value="chat_completions" />
+            <el-option label="Responses（/responses）" value="responses" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="启用">
           <el-switch v-model="modelForm.is_enabled" />
         </el-form-item>
@@ -1119,8 +1130,13 @@ const modelDialogVisible = ref(false)
 const modelSaving = ref(false)
 const modelForm = reactive({
   id: null, model_id: '', name: '', model_type: 'chat', provider: '', api_key: '',
-  base_url: '', api_prefix: '', is_enabled: true, priority: 0, max_tokens: null, temperature: null,
+  base_url: '', api_prefix: '', protocol: null, is_enabled: true, priority: 0, max_tokens: null, temperature: null,
 })
+
+const PROTOCOL_LABELS = { chat_completions: 'Chat Completions', responses: 'Responses' }
+function protocolLabel(protocol) {
+  return PROTOCOL_LABELS[protocol] || '未设置'
+}
 const modelCapabilities = reactive({
   supports_tools: true, deep_thinking: false, web_search: false, structured_output: false,
   multimodal: false, streaming: true, stop_anytime: true, context_window: 4096,
@@ -1160,6 +1176,7 @@ function openModelDialog(row = null) {
   modelForm.api_key = '' // 编辑时留空表示不修改
   modelForm.base_url = row?.base_url || ''
   modelForm.api_prefix = row?.api_prefix || ''
+  modelForm.protocol = row?.protocol ?? null
   modelForm.is_enabled = row ? row.is_enabled : true
   modelForm.priority = row?.priority ?? 0
   modelForm.max_tokens = row?.max_tokens ?? null
@@ -1192,6 +1209,7 @@ async function saveModel() {
       provider: modelForm.provider || null,
       base_url: modelForm.base_url || null,
       api_prefix: modelForm.api_prefix || null,
+      protocol: modelForm.protocol || null,
       is_enabled: modelForm.is_enabled,
       priority: modelForm.priority,
       max_tokens: modelForm.max_tokens,
@@ -1925,7 +1943,7 @@ onMounted(() => {
   display: flex;
   /* 占满一屏的固定区域，内容区超高时内部滚动 */
   height: 100vh;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
 }
 
 /* ===== 左侧导航 ===== */
@@ -1936,8 +1954,8 @@ onMounted(() => {
   /* 与聊天会话列表默认宽度一致（ChatView DEFAULT_PANEL_WIDTH = 260） */
   width: 260px;
   flex-shrink: 0;
-  background: #fff;
-  border-right: 1px solid #e4e7ed;
+  background: var(--el-bg-color);
+  border-right: 1px solid var(--el-border-color-light);
 }
 
 .admin-brand {
@@ -1946,13 +1964,13 @@ onMounted(() => {
   justify-content: space-between;
   gap: 8px;
   padding: 14px 16px 14px 20px;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--el-fill-color);
 }
 
 .admin-brand-name {
   font-size: 17px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 /* 与聊天页侧边栏顶部图标按钮同款样式，保证两页切换按钮位置一致 */
@@ -1966,14 +1984,14 @@ onMounted(() => {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 18px;
   cursor: pointer;
 }
 
 .header-icon-btn:hover {
-  background: #e8eaed;
-  color: #409eff;
+  background: var(--el-fill-color-dark);
+  color: var(--el-color-primary);
 }
 
 .admin-menu {
@@ -1989,7 +2007,7 @@ onMounted(() => {
 }
 
 .admin-menu .el-menu-item.is-active {
-  background: #ecf5ff;
+  background: var(--el-color-primary-light-9);
 }
 
 .admin-aside-footer {
@@ -1997,7 +2015,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   padding: 16px 20px;
-  border-top: 1px solid #f0f2f5;
+  border-top: 1px solid var(--el-fill-color);
 }
 
 .admin-footer-btn {
@@ -2035,13 +2053,13 @@ onMounted(() => {
 .content-header h2 {
   margin: 0 0 4px;
   font-size: 20px;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .content-desc {
   margin: 0;
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .content-actions {
@@ -2052,7 +2070,7 @@ onMounted(() => {
 
 .content-table {
   width: 100%;
-  background: #fff;
+  background: var(--el-bg-color);
   border-radius: 8px;
 }
 
@@ -2101,13 +2119,13 @@ onMounted(() => {
 .form-hint {
   margin-left: 10px;
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .config-quick-card {
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 6px;
-  background: #fff;
+  background: var(--el-bg-color);
   overflow: hidden;
 }
 
@@ -2119,11 +2137,11 @@ onMounted(() => {
 }
 
 .config-quick-item + .config-quick-item {
-  border-top: 1px solid #f2f4f7;
+  border-top: 1px solid var(--el-border-color-lighter);
 }
 
 .config-quick-item:hover {
-  background: #fafbfc;
+  background: var(--el-fill-color-lighter);
 }
 
 .config-quick-label {
@@ -2131,7 +2149,7 @@ onMounted(() => {
   width: 130px;
   padding-top: 4px;
   font-size: 13px;
-  color: #303133;
+  color: var(--el-text-color-primary);
   text-align: right;
 }
 
@@ -2152,12 +2170,12 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 
 .form-sep {
   margin: 0 6px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 /* ===== 高校信息 ===== */
@@ -2200,7 +2218,7 @@ onMounted(() => {
   margin: 0 0 6px;
   font-size: 18px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .university-detail-tags {
@@ -2216,11 +2234,11 @@ onMounted(() => {
 .university-section-title {
   margin: 14px 0 8px;
   font-size: 14px;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .university-link {
-  color: #409eff;
+  color: var(--el-color-primary);
   text-decoration: none;
   word-break: break-all;
 }
@@ -2247,9 +2265,9 @@ onMounted(() => {
   gap: 6px;
   padding: 14px 18px;
   min-width: 110px;
-  background: #fff;
+  background: var(--el-bg-color);
   border-radius: 8px;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
 }
 
 .stat-card-clickable {
@@ -2258,12 +2276,12 @@ onMounted(() => {
 }
 
 .stat-card-clickable:hover {
-  border-color: #409eff;
+  border-color: var(--el-color-primary);
 }
 
 .stat-card-active {
-  border-color: #409eff;
-  background: #ecf5ff;
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
 }
 
 .stat-card-reasons {
@@ -2273,21 +2291,21 @@ onMounted(() => {
 
 .stat-label {
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .stat-value {
   font-size: 24px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .stat-value-like {
-  color: #67c23a;
+  color: var(--el-color-success);
 }
 
 .stat-value-dislike {
-  color: #f56c6c;
+  color: var(--el-color-danger);
 }
 
 .reason-dist {
@@ -2300,7 +2318,7 @@ onMounted(() => {
 
 .stat-empty {
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .feedback-filters {
@@ -2332,7 +2350,7 @@ onMounted(() => {
 .context-session {
   margin: 0 0 12px;
   font-size: 13px;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 
 .context-body {

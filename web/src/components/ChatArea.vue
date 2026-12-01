@@ -34,7 +34,7 @@
 
       <div v-show="!isNewSession" ref="messageListRef" class="message-list scrollable" @scroll="handleScroll">
       <div v-if="messages.length === 0" class="empty-state">
-        <el-icon :size="48" color="#c0c4cc"><ChatDotRound /></el-icon>
+        <el-icon :size="48" color="var(--el-text-color-placeholder)"><ChatDotRound /></el-icon>
         <p>开始一段新对话吧</p>
       </div>
 
@@ -277,7 +277,7 @@ function handleSend() {
   height: 100%;
   width: 100%;
   position: relative;
-  background: #fff;
+  background: var(--el-bg-color);
   overflow: hidden !important;
 }
 
@@ -286,7 +286,7 @@ function handleSend() {
   align-items: center;
   justify-content: center;
   padding: 12px 20px;
-  background: #fff;
+  background: var(--el-bg-color);
   flex-shrink: 0;
   position: relative;
 }
@@ -294,7 +294,7 @@ function handleSend() {
 .chat-title {
   font-size: 15px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .university-toggle-btn {
@@ -308,14 +308,14 @@ function handleSend() {
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: #fff;
+  background: var(--el-bg-color);
   font-size: 18px;
   cursor: pointer;
   transition: background 0.2s;
 }
 
 .university-toggle-btn:hover {
-  background: #ecf5ff;
+  background: var(--el-color-primary-light-9);
 }
 
 .chat-main {
@@ -339,7 +339,7 @@ function handleSend() {
 
 .new-session-welcome h1 {
   margin: 0 0 24px;
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 28px;
   font-weight: 600;
 }
@@ -355,7 +355,7 @@ function handleSend() {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font: inherit;
   line-height: 1.5;
   text-align: left;
@@ -364,8 +364,8 @@ function handleSend() {
 }
 
 .recommended-questions button:hover:not(:disabled) {
-  background: #f5f7fa;
-  color: #409eff;
+  background: var(--el-fill-color-light);
+  color: var(--el-color-primary);
 }
 
 .recommended-questions button:disabled {
@@ -392,7 +392,7 @@ function handleSend() {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #c0c4cc;
+  color: var(--el-text-color-placeholder);
 }
 
 .empty-state p {
@@ -407,9 +407,9 @@ function handleSend() {
   flex-shrink: 0;
   margin: 0 92px 0 48px;
   box-sizing: border-box;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 12px;
-  background: #f9fafb;
+  background: var(--el-fill-color-light);
   max-height: 240px;
   overflow-y: auto;
 }
@@ -420,7 +420,7 @@ function handleSend() {
 
 .todo-panel-wrapper :deep(.el-collapse-item__header) {
   background: transparent;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
   padding: 0 16px;
   height: 38px;
   line-height: 38px;
@@ -438,7 +438,7 @@ function handleSend() {
 .todo-panel-title {
   font-size: 13px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
 
 .todo-list {
@@ -464,33 +464,33 @@ function handleSend() {
 }
 
 .todo-item.pending .todo-status {
-  border: 2px solid #c0c4cc;
+  border: 2px solid var(--el-text-color-placeholder);
   background: transparent;
 }
 
 .todo-item.in_progress .todo-status {
-  border: 2px solid #409eff;
-  background: #409eff;
+  border: 2px solid var(--el-color-primary);
+  background: var(--el-color-primary);
   box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
 }
 
 .todo-item.completed .todo-status {
-  border: 2px solid #67c23a;
-  background: #67c23a;
+  border: 2px solid var(--el-color-success);
+  background: var(--el-color-success);
 }
 
 .todo-item.completed .todo-action {
-  color: #909399;
+  color: var(--el-text-color-secondary);
   text-decoration: line-through;
 }
 
 .todo-item.in_progress .todo-action {
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-weight: 500;
 }
 
 .todo-item.pending .todo-action {
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .chat-input-wrapper {
@@ -499,9 +499,9 @@ function handleSend() {
   flex-shrink: 0;
   margin: 16px 92px 12px 48px;
   overflow: hidden;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--el-border-color);
   border-radius: 12px;
-  background: #fff;
+  background: var(--el-bg-color);
 }
 
 .chat-input {
@@ -550,9 +550,9 @@ function handleSend() {
   gap: 4px;
   padding: 4px 12px;
   border-radius: 16px;
-  border: 1px solid #dcdfe6;
-  background: #fff;
-  color: #909399;
+  border: 1px solid var(--el-border-color);
+  background: var(--el-bg-color);
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -561,8 +561,8 @@ function handleSend() {
 }
 
 .action-btn:hover {
-  border-color: #c0c4cc;
-  color: #606266;
+  border-color: var(--el-text-color-placeholder);
+  color: var(--el-text-color-regular);
 }
 
 .action-icon {
@@ -575,13 +575,13 @@ function handleSend() {
 
 /* 深度思考按钮 - 激活状态：紫色 */
 .deep-thinking-btn.active {
-  background: #f3e8ff;
-  border-color: #8b5cf6;
-  color: #8b5cf6;
+  background: var(--app-purple-bg);
+  border-color: var(--app-purple);
+  color: var(--app-purple);
 }
 
 .deep-thinking-btn.active:hover {
-  background: #ede4ff;
-  border-color: #7c3aed;
+  background: var(--app-purple-bg-strong);
+  border-color: var(--app-purple-strong);
 }
 </style>

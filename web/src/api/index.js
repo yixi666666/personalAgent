@@ -196,6 +196,16 @@ export async function logoutUser() {
   await api.post('/auth/logout')
 }
 
+export async function getUserSettings() {
+  const { data } = await api.get('/auth/settings')
+  return data
+}
+
+export async function updateUserSettings(payload) {
+  const { data } = await api.put('/auth/settings', payload)
+  return data
+}
+
 export async function getActiveStream(sessionId) {
   const { data } = await api.get('/chat/streams/active', { params: { session_id: sessionId } })
   return data

@@ -4,6 +4,8 @@ from agent.models.auth import (
     ForgotPasswordRequest,
     LoginRequest,
     RegisterRequest,
+    SettingsResponse,
+    UpdateSettingsRequest,
     UpgradeRequest,
     UserResponse,
 )
@@ -98,6 +100,19 @@ def upgrade(payload: UpgradeRequest, response: Response, current_user: dict = De
     # user_id 不变，重种 cookie 仅为保持与登录接口一致
     _set_auth_cookie(response, user["id"])
     return user
+
+
+@router.get("/auth/settings", response_model=SettingsResponse)
+def get_user_settings(current_user: dict = Depends(get_current_user)):
+    return get_auth_service().get_settings(current_user["id"])
+
+
+@router.put("/auth/settings", response_model=SettingsResponse)
+def update_user_settings(
+    payload: UpdateSettingsRequest,
+    current_user: dict = Depends(get_current_user),
+):
+    return get_auth_service().update_settings(current_user["id"], **payload.model_dump())
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)

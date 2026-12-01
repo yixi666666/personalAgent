@@ -59,6 +59,7 @@ def _row_to_provider(row) -> dict:
         "display_name": row["name"] or row["model_id"] or "",
         "base_url": row["base_url"] or "",
         "api_prefix": row["api_prefix"] if row["api_prefix"] is not None else "",
+        "protocol": (row["protocol"] or "").strip().lower() or None,
         "max_tokens": row["max_tokens"] if row["max_tokens"] is not None else 2048,
         "temperature": row["temperature"] if row["temperature"] is not None else 0.7,
         "api_key": api_key,

@@ -49,6 +49,7 @@ class ModelConfigItem(BaseModel):
     has_api_key: bool = False
     base_url: Optional[str] = None
     api_prefix: Optional[str] = None
+    protocol: Optional[str] = None
     is_enabled: bool = False
     priority: Optional[int] = None
     max_tokens: Optional[int] = None
@@ -66,6 +67,7 @@ class ModelConfigCreate(BaseModel):
     api_key: Optional[str] = Field(default=None, description="明文 api_key，后端加密入库")
     base_url: Optional[str] = None
     api_prefix: Optional[str] = None
+    protocol: Optional[str] = Field(default=None, description="接口协议（可选）：chat_completions|responses，不选存 NULL，调用未配置协议的模型会报错")
     is_enabled: bool = True
     priority: Optional[int] = None
     max_tokens: Optional[int] = None
@@ -81,6 +83,7 @@ class ModelConfigUpdate(BaseModel):
     api_key: Optional[str] = Field(default=None, description="传入则重新加密覆盖；不传保持不变")
     base_url: Optional[str] = None
     api_prefix: Optional[str] = None
+    protocol: Optional[str] = Field(default=None, description="接口协议（可选）：chat_completions|responses；显式传 null 置为未配置，不传保持不变")
     is_enabled: Optional[bool] = None
     priority: Optional[int] = None
     max_tokens: Optional[int] = None

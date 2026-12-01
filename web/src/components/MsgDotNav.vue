@@ -172,8 +172,8 @@ function hideDotList() {
 
 .msg-dot-track.expanded {
   width: 314px;
-  border-color: #e4e7ed;
-  background: #fff;
+  border-color: var(--el-border-color-light);
+  background: var(--el-bg-color);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
 }
 
@@ -193,7 +193,7 @@ function hideDotList() {
   padding: 0 22px 0 12px;
   border: 0;
   background: transparent;
-  color: #606266;
+  color: var(--el-text-color-regular);
   text-align: left;
   cursor: pointer;
 }
@@ -207,27 +207,27 @@ function hideDotList() {
   height: 10px;
   margin-top: -5px;
   border-radius: 50%;
-  background: #dcdfe6;
+  background: var(--el-border-color);
 }
 
 .msg-dot:hover {
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
 }
 
 /* 特殊标记：被评价回复对应的提问圆点（橙色实心 + 展开时文字橙色） */
 .msg-dot.active::after {
-  background: #e6a23c;
+  background: var(--el-color-warning);
   box-shadow: 0 0 0 3px rgba(230, 162, 60, 0.25);
 }
 
 .msg-dot.active .dot-list-text {
-  color: #e6a23c;
+  color: var(--el-color-warning);
   font-weight: 600;
 }
 
 /* 当前视口对应的圆点：保持原灰色，仅用淡光晕提亮 */
 .msg-dot.current::after {
-  background: #dcdfe6;
+  background: var(--el-border-color);
   box-shadow: 0 0 0 3px rgba(220, 223, 230, 0.5);
 }
 

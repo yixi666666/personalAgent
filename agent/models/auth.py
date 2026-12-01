@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -45,3 +45,15 @@ class UserResponse(BaseModel):
     last_login_ip: Optional[str] = None
     created_time: Optional[int] = None
     updated_time: Optional[int] = None
+
+
+class UpdateSettingsRequest(BaseModel):
+    """更新用户设置：字段可不传，仅更新传入项"""
+
+    theme: Optional[Literal["auto", "light", "dark"]] = None
+    locale: Optional[str] = None
+
+
+class SettingsResponse(BaseModel):
+    theme: Optional[Literal["auto", "light", "dark"]] = None
+    locale: Optional[str] = None

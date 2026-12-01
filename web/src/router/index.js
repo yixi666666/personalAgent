@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useThemeStore } from '../stores/theme'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -49,6 +50,10 @@ router.beforeEach(async to => {
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     return { name: 'login' }
+  }
+  // 登录后从 user_settings 同步主题偏好（每个用户登录会话只拉一次）
+  if (authStore.isAuthenticated) {
+    useThemeStore().syncFromServer(authStore.currentUser.id)
   }
   if (to.meta.requiresAdmin && !['admin', 'super_admin'].includes(authStore.currentUser?.role)) {
     return { name: 'chat' }
